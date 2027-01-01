@@ -151,7 +151,7 @@ public class LiveExerciseFragment extends Fragment {
         }
     }
 
-    private void onStroke(long timeNanos, float strength) {
+    private void onStroke(long timeNanos, float strength, float frequencyHz) {
         if (binding == null || finished) return;
         float seconds = (timeNanos - startNanos) / 1e9f - AUDIO_OFFSET_SECONDS;
         float offset = binding.liveStaffView.markHit(seconds);
@@ -159,7 +159,11 @@ public class LiveExerciseFragment extends Fragment {
             offsetTotal += offset;
             offsetCount++;
         }
-        Log.d(TAG, String.format(Locale.US, "stroke at %.3f s, strength %.2f, %s", seconds, strength,
+        String freqLabel = frequencyHz > 0
+                ? String.format(Locale.US, "%.1f Hz", frequencyHz)
+                : "unknown pitch";
+        Log.d(TAG, String.format(Locale.US, "stroke at %.3f s, strength %.2f, freq %s, %s",
+                seconds, strength, freqLabel,
                 Float.isNaN(offset) ? "no note" : String.format(Locale.US, "%+.0f ms", offset * 1000)));
     }
 

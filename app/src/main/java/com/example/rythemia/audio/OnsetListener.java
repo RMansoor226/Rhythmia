@@ -4,6 +4,6 @@ package com.example.rythemia.audio;
 public interface OnsetListener {
 
     // Called on the main thread. timeNanos is when it was played (System.nanoTime),
-    // strength is how hard the attack was
-    void onOnset(long timeNanos, float strength);
+    // strength is how hard the attack was, frequencyHz is the detected pitch (-1 if unknown)
+    void onOnset(long timeNanos, float strength, float frequencyHz);
 }

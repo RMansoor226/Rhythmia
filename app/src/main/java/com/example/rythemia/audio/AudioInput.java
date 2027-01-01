@@ -81,8 +81,11 @@ public final class AudioInput {
             // Fine to keep going at normal priority
         }
         OnsetDetector detector = new OnsetDetector(SAMPLE_RATE);
+        PitchDetector pitchDetector = new PitchDetector(SAMPLE_RATE, OnsetDetector.WINDOW_SIZE);
         short[] samples = new short[OnsetDetector.HOP_SIZE];
         float[] block = new float[OnsetDetector.HOP_SIZE];
+        // Snapshot of the onset window so pitch detection uses the same audio that fired the onset
+        float[] onsetWindow = new float[OnsetDetector.WINDOW_SIZE];
         try {
             while (running && readBlock(record, samples)) {
                 for (int i = 0; i < block.length; i++) {
@@ -92,7 +95,10 @@ public final class AudioInput {
                 if (position >= 0) {
                     long timeNanos = startNanos + position * 1_000_000_000L / SAMPLE_RATE;
                     float strength = detector.lastStrength();
-                    main.post(() -> listener.onOnset(timeNanos, strength));
+                    // Grab the current window from the detector and run pitch detection on it
+                    System.arraycopy(detector.window(), 0, onsetWindow, 0, OnsetDetector.WINDOW_SIZE);
+                    float frequencyHz = pitchDetector.detect(onsetWindow);
+                    main.post(() -> listener.onOnset(timeNanos, strength, frequencyHz));
                 }
             }
         } finally {

@@ -144,6 +144,11 @@ public final class OnsetDetector {
         return lastStrength;
     }
 
+    // The most recent WINDOW_SIZE samples, oldest first. The caller must not modify the array
+    public float[] window() {
+        return window;
+    }
+
     private void remember(float flux) {
         history[historyNext] = flux;
         historyNext = (historyNext + 1) % history.length;
